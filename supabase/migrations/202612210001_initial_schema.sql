@@ -252,3 +252,20 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'academic-documents',
+  'academic-documents',
+  false,
+  26214400,
+  array['application/pdf']
+)
+on conflict (id) do update set
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "admins manage academic documents"
+on storage.objects for all to authenticated
+using (bucket_id = 'academic-documents' and public.is_admin())
+with check (bucket_id = 'academic-documents' and public.is_admin());
