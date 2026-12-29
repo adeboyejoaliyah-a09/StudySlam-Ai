@@ -8,7 +8,8 @@ export default async function AdminDashboard() {
   if (!user) redirect("/login");
   const { data: profile } = await supabase.from("profiles").select("full_name,role").eq("id", user.id).single();
   if (profile?.role !== "admin") redirect("/student");
-  const [courses, documents, questions, attempts] = await Promise.all([
+  const [students, courses, documents, questions, attempts] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
     supabase.from("courses").select("id", { count: "exact", head: true }),
     supabase.from("documents").select("id", { count: "exact", head: true }),
     supabase.from("questions").select("id", { count: "exact", head: true }),
@@ -21,7 +22,7 @@ export default async function AdminDashboard() {
         <p className="text-sm text-slate-500">Administrator dashboard</p>
         <h1 className="mt-1 text-3xl font-bold">Academic operations</h1>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[["Courses", courses.count ?? 0], ["Documents", documents.count ?? 0], ["Questions", questions.count ?? 0], ["Attempts", attempts.count ?? 0]].map(([label,value]) => (
+          {[["Students", students.count ?? 0], ["Courses", courses.count ?? 0], ["Documents", documents.count ?? 0], ["Questions", questions.count ?? 0], ["Test attempts", attempts.count ?? 0]].map(([label,value]) => (
             <div className="rounded-2xl border border-slate-200 bg-white p-5" key={String(label)}><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-bold">{value}</p></div>
           ))}
         </div>

@@ -24,8 +24,12 @@ export function AuthForm({ mode }: AuthFormProps) {
     const password = String(form.get("password") ?? "");
     const confirmPassword = String(form.get("confirmPassword") ?? "");
 
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      setError("Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+        !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+    ) {
+      setError("Supabase is not configured. Add the project URL and publishable or anon key.");
       setLoading(false);
       return;
     }

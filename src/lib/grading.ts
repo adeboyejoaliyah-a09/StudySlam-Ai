@@ -12,7 +12,7 @@ export function gradeObjectiveAnswer(
   question: GradeableQuestion,
   answer: string,
 ): { isCorrect: boolean; marksAwarded: number; confidence: number } {
-  if (question.question_type === "theory" || question.question_type === "short_answer") {
+  if (question.question_type === "theory") {
     return { isCorrect: false, marksAwarded: 0, confidence: 0 };
   }
 
